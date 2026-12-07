@@ -32,7 +32,8 @@ also editable at runtime in **Admin → Settings** (all changes are audited).
 | Retention | Recognition attempts 30 days; attendance events and audit 3 years; purge runs daily at 03:00. |
 | Logging | `SafeLog` logs only in debug builds; R8 also strips `Log.v/d/i` from release. No names, scores or embeddings in release logs. |
 | Root / debugger | Shown as a warning on the diagnostics screen and banner; the app keeps working (spec: warn, don't crash). |
-| Fake models | Only available when `BuildConfig.DEV_TOOLS` (debug). Release builds refuse to recognise without real model files, and events made with fake models are flagged `FAKE_MODEL`. |
+| Face models | Bundled: SFace (embedding) and MiniFASNetV2 (liveness), both Apache-2.0, converted to float32 TFLite (float16 variants use float16 inputs, which the validator rejects). Embedding alignment uses the two eye landmarks (OpenCV uses 5 points); confirm accuracy in the field test. See `docs/MODELS.md`. |
+| Fake models | Used only if a model file is missing or invalid, and only when `BuildConfig.DEV_TOOLS` (debug). Release builds refuse to recognise without real model files, and events made with fake models are flagged `FAKE_MODEL`. |
 | Network | `INTERNET` is removed with `tools:node="remove"`; a Gradle task fails the build if it appears in a merged manifest, and tests check both source and merged manifests. `ACCESS_NETWORK_STATE` remains (merged in by WorkManager/CameraX deps; harmless without INTERNET). `FOREGROUND_SERVICE_DATA_SYNC` from LiteRT is removed (NPU delivery unused). |
 | ML Kit | Bundled face detection model (no Play Services download). ML Kit's `datatransport` telemetry components are present in the merged manifest but cannot send anything without INTERNET. |
 

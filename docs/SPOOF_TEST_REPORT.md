@@ -31,7 +31,8 @@ For each attack, use **3 enrolled volunteers × 10 attempts**, in the kiosk's re
 Pass criteria to record before go-live: A1–A7 accepted = 0; A8 accepted ≥ 90 %.
 
 ## Honest residual risk
-* **The fake liveness model (debug) provides no protection at all.** Real protection only exists with a real, validated liveness model.
+* The bundled liveness model is MiniFASNetV2 (one model of Minivision's two-model ensemble, chosen to keep the app small). It was checked only on Minivision's 3 sample images, not on this kiosk. Its published accuracy does not transfer to your camera and lighting: **run this test before go-live**.
+* If a model file is missing, debug builds fall back to a fake liveness model that provides no protection at all.
 * Single RGB camera, no depth/IR: a good **video replay** that responds to challenges (A6), a **3D mask**, or an attacker with a **pre-recorded video of each challenge** can defeat this system. Random challenges make it harder, not impossible.
 * The screen/print cue is a heuristic; it may miss high-resolution OLED screens and may trigger on some textured backgrounds (it only forces a challenge, never accepts).
 * Head-turn direction depends on the camera mirroring of the device; verify `YAW_SIGN_LEFT` (see ASSUMPTIONS).

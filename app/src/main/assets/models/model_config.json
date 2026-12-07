@@ -1,0 +1,13 @@
+{
+  "embeddingFile": "face_embedding.tflite",
+  "livenessFile": "liveness.tflite",
+  "embeddingMean": 0.0,
+  "embeddingStd": 1.0,
+  "embeddingBgr": false,
+  "livenessMean": 0.0,
+  "livenessStd": 1.0,
+  "livenessBgr": true,
+  "livenessCropScale": 2.7,
+  "livenessLiveIndex": 1,
+  "livenessOutputIsLogits": false
+}

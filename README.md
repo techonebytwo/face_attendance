@@ -27,8 +27,8 @@ Device tests (need a connected device/emulator):
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-The debug build runs end-to-end with **fake models** (deterministic, *not* real recognition) and enables
-the developer spoof-test mode. Release builds require real models (see `docs/MODELS.md`).
+The app ships with free, Apache-2.0 face models (SFace + MiniFASNet, see `docs/MODELS.md`). The debug
+build also enables the developer spoof-test mode.
 
 ### Release signing
 Add to `local.properties` (never commit it, nor the keystore):
@@ -74,9 +74,10 @@ app/src/main/java/com/faceattendance/kiosk/
 | `docs/PRIVACY_NOTICE_TEMPLATE.md` | notice + consent form (India DPDP Act notes, non-face alternative) |
 | `docs/FIELD_TEST.md` | how to set thresholds, CSV template |
 | `THIRD_PARTY_LICENSES.md` | licences |
+| `tools/models/README.md` | how the bundled models were converted and checked |
 
 ## Before production
-1. Install real, licence-checked models (`docs/MODELS.md`).
+1. Read the model licence notes and the remaining training-data risk (`docs/MODELS.md`).
 2. Run the field test and set thresholds from it (`docs/FIELD_TEST.md`).
 3. Run and record the spoof tests (`docs/SPOOF_TEST_REPORT.md`).
 4. Collect consent forms (`docs/PRIVACY_NOTICE_TEMPLATE.md`).

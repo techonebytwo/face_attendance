@@ -1,8 +1,23 @@
 # Face models
 
-The app ships **without** model files. Fake deterministic models (`FakeEmbeddingModel`,
-`FakeLivenessModel`) exist only in debug builds so the whole flow can be exercised; release builds refuse
-to recognise or enrol until real models are installed and validated. Do **not** download models from
+## Bundled models (free, Apache-2.0, OK for commercial / Play Store use)
+| File | Model | Source | Input → output | SHA-256 |
+|---|---|---|---|---|
+| `face_embedding.tflite` | SFace (MobileFaceNet, SFace loss), float32, 38.5 MB | [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface) | `[1,112,112,3]` RGB 0..255 (normalised inside the model) → `[1,128]` | `34daa605…5d93dc6` |
+| `liveness.tflite` | MiniFASNetV2, 80×80, crop scale 2.7, float32, 1.7 MB | [Minivision Silent-Face-Anti-Spoofing](https://github.com/minivision-ai/Silent-Face-Anti-Spoofing) | `[1,80,80,3]` BGR 0..255 → `[1,3]` softmax (index 1 = real) | `79b99ed6…5dced59` |
+
+* Both licence files were read from the official repositories (Apache-2.0, which covers the weights published there). The licence text and attribution ship inside the APK at `assets/models/LICENSES.txt`.
+* Conversion steps, scripts and the checks that were run are in `tools/models/README.md`. The SFace TFLite output equals the original ONNX (cosine 1.000000). The rebuilt MiniFASNet classifies Minivision's sample images correctly (real 0.99; both fakes → spoof).
+* The liveness crop reproduces Minivision's `CropImage` exactly (unit-tested in `LivenessCropTest`). The face box comes from ML Kit instead of their RetinaFace detector, so scores on the device may shift slightly – confirm in the spoof test.
+* **Residual licence risk:** the repositories do not state the training datasets. Apache-2.0 from the publishers is the cleanest free option available, but face-recognition training data is often research-licensed. If the app becomes a significant business, have a lawyer review this or buy a commercially licensed model.
+* SFace reference: OpenCV uses cosine ≥ 0.363 as "same person" on LFW photos. The app's default 0.60 is deliberately much stricter (kiosk conditions are controlled and a wrong person must never be accepted). Set the final value from the field test.
+
+To replace a model, follow the rest of this page.
+
+## Replacing the models
+
+The app needs both files. If a file is missing or invalid, debug builds fall back to fake deterministic models (`FakeEmbeddingModel`,
+`FakeLivenessModel`) and release builds refuse to recognise or enrol. Do **not** download models from
 unknown sites.
 
 ## Where to put them

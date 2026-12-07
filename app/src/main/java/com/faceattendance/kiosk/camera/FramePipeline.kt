@@ -22,7 +22,6 @@ import com.google.mlkit.vision.face.FaceDetector
 import com.google.mlkit.vision.face.FaceDetectorOptions
 import com.google.mlkit.vision.face.FaceLandmark
 import java.util.concurrent.TimeUnit
-import kotlin.math.max
 
 /** Output of one analysed frame. Contains no pixels: only geometry, metrics and the embedding vector. */
 class FrameResult(
@@ -138,8 +137,8 @@ class FramePipeline(
         livenessModel()?.let { lm ->
             val lw = lm.inputWidth; val lh = lm.inputHeight
             if (liveRgb.size != lw * lh * 3) liveRgb = FloatArray(lw * lh * 3)
-            val side = max(obs.box.width, obs.box.height) * lm.cropScale
-            aligner.sample(pixels, w, h, rotation, aligner.boxTransform(obs.box.centerX, obs.box.centerY, side, lw, lh), lw, lh, liveRgb, null)
+            val t2 = aligner.contextCropTransform(obs.box, lm.cropScale, obs.frameWidth, obs.frameHeight, lw, lh)
+            aligner.sample(pixels, w, h, rotation, t2, lw, lh, liveRgb, null)
             live = lm.liveProbability(liveRgb)
         }
         onResult(FrameResult(obs, metrics, embedding, live, QualityGate.score(obs, metrics, s), now))

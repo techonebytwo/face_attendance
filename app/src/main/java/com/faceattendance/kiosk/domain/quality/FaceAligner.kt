@@ -1,6 +1,7 @@
 package com.faceattendance.kiosk.domain.quality
 
 import com.faceattendance.kiosk.domain.model.PointF
+import com.faceattendance.kiosk.domain.model.RectF
 import kotlin.math.floor
 import kotlin.math.sqrt
 
@@ -35,6 +36,27 @@ class FaceAligner {
         val tx = leftEye.x - (a * cl.x - b * cl.y)
         val ty = leftEye.y - (b * cl.x + a * cl.y)
         return Affine(a, -b, tx, b, a, ty)
+    }
+
+    /**
+     * Context crop used by the MiniFASNet liveness model, matching Minivision's `CropImage._get_new_box`:
+     * the face box is scaled by [scale] (reduced if needed so it fits the frame), kept centred on the face,
+     * then shifted back inside the frame instead of padding, and resized (not necessarily square) to out size.
+     */
+    fun contextCropTransform(box: RectF, scale: Float, upW: Int, upH: Int, outW: Int, outH: Int): Affine {
+        val bw = box.width; val bh = box.height
+        val sc = minOf((upH - 1) / bh, (upW - 1) / bw, scale)
+        val nw = bw * sc; val nh = bh * sc
+        var l = box.centerX - nw / 2f; var t = box.centerY - nh / 2f
+        var r = box.centerX + nw / 2f; var b = box.centerY + nh / 2f
+        if (l < 0) { r -= l; l = 0f }
+        if (t < 0) { b -= t; t = 0f }
+        if (r > upW - 1) { l -= r - upW + 1; r = upW - 1f }
+        if (b > upH - 1) { t -= b - upH + 1; b = upH - 1f }
+        // The reference implementation truncates to integer pixel corners before cropping.
+        val li = l.toInt().toFloat(); val ti = t.toInt().toFloat(); val ri = r.toInt().toFloat(); val bi = b.toInt().toFloat()
+        // Python slices img[t:b+1, l:r+1] (both ends inclusive), then cv2.resize maps pixel centres.
+        return Affine((ri - li + 1) / outW, 0f, li, 0f, (bi - ti + 1) / outH, ti)
     }
 
     /**
