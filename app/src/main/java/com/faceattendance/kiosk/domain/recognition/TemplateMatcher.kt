@@ -35,6 +35,7 @@ class TemplateMatcher {
         gallery = nonEmpty
     }
 
+    fun entries(): List<GalleryEntry> = gallery
     fun size() = gallery.size
     fun templateCount() = gallery.sumOf { it.templates.size }
 
