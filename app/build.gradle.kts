@@ -142,6 +142,7 @@ dependencies {
     implementation(libs.sqlcipher)
 
     implementation(libs.work.runtime)
+    implementation(libs.androidx.documentfile)
     implementation(libs.camerax.core)
     implementation(libs.camerax.camera2)
     implementation(libs.camerax.lifecycle)

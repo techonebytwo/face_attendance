@@ -41,6 +41,9 @@ object AppModule {
             .addMigrations(*Migrations.ALL)
             .build()
     }
+
+    @Provides fun auditDao(db: AppDatabase) = db.auditDao()
+    @Provides fun settingDao(db: AppDatabase) = db.settingDao()
 }
 
 @Module

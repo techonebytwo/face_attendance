@@ -108,6 +108,18 @@ class EmployeeRepository @Inject constructor(
         audit.log(actor, "TEMPLATES_ADDED", "employee", employeeId, "count=${list.size} model=$modelVersion")
     }
 
+    /** Atomically replaces all of an employee's templates (re-enrolment). */
+    suspend fun replaceTemplates(employeeId: Long, list: List<NewTemplate>, modelVersion: String, actor: String) {
+        db.withTransaction {
+            templates.deleteForEmployee(employeeId)
+            addTemplates(employeeId, list, modelVersion, actor)
+        }
+    }
+
+    /** Decrypted templates of one employee for [modelVersion] (in memory only). */
+    suspend fun templatesFor(employeeId: Long, modelVersion: String): List<FloatArray> =
+        templates.getForEmployee(employeeId).filter { it.modelVersion == modelVersion }.map { decrypt(it) }
+
     suspend fun deleteTemplates(employeeId: Long, actor: String) {
         templates.deleteForEmployee(employeeId)
         audit.log(actor, "TEMPLATES_DELETED", "employee", employeeId)
