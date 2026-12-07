@@ -1,5 +1,6 @@
 package com.faceattendance.kiosk.ui.admin
 
+import androidx.activity.compose.LocalActivity
 import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.faceattendance.kiosk.BuildConfig
@@ -92,7 +93,7 @@ class DiagnosticsViewModel @Inject constructor(
 
 @Composable
 fun DiagnosticsScreen(onBack: () -> Unit, vm: DiagnosticsViewModel = hiltViewModel()) {
-    val activity = LocalContext.current as? Activity
+    val activity = LocalActivity.current
     val status by vm.models.status.collectAsState()
     val g by vm.gallery.info.collectAsState()
     val h by vm.health.health.collectAsState()

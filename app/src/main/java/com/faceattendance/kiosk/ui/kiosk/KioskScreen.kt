@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.view.WindowManager
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -47,7 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.LifecycleEventObserver
@@ -85,8 +86,9 @@ fun KioskRoute(onAdmin: () -> Unit, vm: KioskViewModel = hiltViewModel()) {
     val banners by vm.banners.collectAsState()
     val pinMsg by vm.pinMessage.collectAsState()
     var showPin by remember { mutableStateOf(false) }
+    val settings by vm.settings.collectAsState()
 
-    IdleDimmer(active = state == KioskUiState.Idle, dimAfterSeconds = vm.settings.value.idleDimSeconds)
+    IdleDimmer(active = state == KioskUiState.Idle, dimAfterSeconds = settings.idleDimSeconds)
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (granted) {
@@ -107,7 +109,7 @@ fun KioskRoute(onAdmin: () -> Unit, vm: KioskViewModel = hiltViewModel()) {
             Header(onAdmin)
             Banners(banners)
         }
-        StatusPanel(state, Modifier.align(Alignment.BottomCenter), onPin = { showPin = true }, pinEnabled = vm.settings.value.pinFallbackEnabled)
+        StatusPanel(state, Modifier.align(Alignment.BottomCenter), onPin = { showPin = true }, pinEnabled = settings.pinFallbackEnabled)
     }
 
     if (showPin) PinDialog(
@@ -249,7 +251,7 @@ fun PinDialog(message: PinPunchResult?, onSubmit: (String, String) -> Unit, onDi
 /** Dims the screen after [dimAfterSeconds] of idle; restores brightness as soon as someone appears. */
 @Composable
 private fun IdleDimmer(active: Boolean, dimAfterSeconds: Int) {
-    val activity = LocalContext.current as? Activity ?: return
+    val activity = LocalActivity.current ?: return
     LaunchedEffect(active) {
         val w = activity.window
         if (active) {

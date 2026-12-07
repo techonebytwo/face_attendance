@@ -79,6 +79,7 @@ class TimeChangeReceiver : BroadcastReceiver() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_TIME_CHANGED && intent.action != Intent.ACTION_TIMEZONE_CHANGED) return
         val pending = goAsync()
         scope.launch {
             try { clockMonitor.check() } finally { pending.finish() }

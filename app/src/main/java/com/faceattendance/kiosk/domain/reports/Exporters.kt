@@ -8,7 +8,7 @@ object CsvExporter {
     /** RFC 4180 CSV with UTF-8 BOM (Excel-friendly) and protection against formula injection. */
     fun write(table: ReportTable, out: OutputStream) {
         val sb = StringBuilder()
-        sb.append('﻿')
+        sb.append('\uFEFF') // UTF-8 BOM so Excel opens Hindi names correctly
         sb.append(table.headers.joinToString(",") { cell(it) }).append("\r\n")
         for (r in table.rows) sb.append(r.joinToString(",") { cell(it) }).append("\r\n")
         out.write(sb.toString().toByteArray(Charsets.UTF_8))
