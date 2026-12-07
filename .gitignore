@@ -1,0 +1,12 @@
+.gradle/
+build/
+/local.properties
+local.properties
+*.jks
+*.keystore
+.idea/
+*.iml
+.DS_Store
+captures/
+.kotlin/
+# Never commit model binaries by accident? Models are placed by the user; allow them but not test output.
