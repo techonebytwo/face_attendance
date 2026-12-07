@@ -74,7 +74,8 @@ also editable at runtime in **Admin → Settings** (all changes are audited).
 ## Employees
 * Never hard-deleted when they have history: deactivate instead. Only people with no events can be deleted.
 * "Delete all data for this person" (erasure request) removes the employee, templates, events and attempts, keeps an audit entry without the name.
-* Consent must be recorded before enrolment.
+* Consent: enrolment always starts with a full-screen notice that the employee answers themselves (Play "prominent disclosure"); "I agree" records consent, "No" collects nothing. The paper-form checkbox on the employee screen is optional extra evidence. "Withdraw consent and delete face data" removes all templates and keeps attendance history.
+* Privacy notice text uses Settings → Privacy notice (organisation, contact, https-only policy URL). A "Privacy" link on the kiosk shows it to anyone.
 * Enrolment: 8 guided poses (front, left, right, up, down, front-near, front-far, front-smile); each must pass quality gates; a sample with cosine < 0.35 to the first (frontal) sample fails enrolment as "inconsistent person"; duplicate-person check against everyone else at 0.55; self-test must re-recognise the person on 3 of 5 frames before saving. Raw frames never leave memory.
 
 ## Device / UX

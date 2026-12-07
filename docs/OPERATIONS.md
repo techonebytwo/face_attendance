@@ -14,10 +14,12 @@
 | Shifts & holidays | define shift start/end and grace minutes (overnight shifts are supported), holiday dates |
 | Backup | set the backup password and folder, back up now, restore (always shows a dry run first) |
 | Settings | every recognition, liveness, quality, retention and device threshold; all changes are audited |
+| Privacy & licences | the notice shown to employees, open-source and model licences |
 | Diagnostics | model status, template counts, device owner, battery/thermal/storage, root/debugger warnings, clock state, audit log, recognition attempts |
 
 ## Enrolment tips
-* Record consent first (see `PRIVACY_NOTICE_TEMPLATE.md`).
+* Enrolment starts with a privacy notice: hand the device to the employee and let **them** choose "I agree" or "No". If they decline, set up a PIN for them or record attendance manually. Paper forms (`PRIVACY_NOTICE_TEMPLATE.md`) are recommended as well.
+* To withdraw consent: Employees → person → *Withdraw consent and delete face data*.
 * Even light on the face, no hat/sunglasses; glasses are fine if worn daily (enrol with them).
 * Follow the 8 on-screen poses. If "looks like another enrolled person" appears, stop and check – it may be a duplicate record or a look-alike; do not force it.
 * If a person is often rejected later: Employees → *Add samples* in the real kiosk lighting.

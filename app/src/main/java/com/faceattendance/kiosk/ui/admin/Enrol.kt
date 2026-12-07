@@ -44,6 +44,7 @@ import com.faceattendance.kiosk.ui.Bad
 import com.faceattendance.kiosk.ui.Ok
 import com.faceattendance.kiosk.ui.common.AdminScaffold
 import com.faceattendance.kiosk.ui.common.CameraPreview
+import com.faceattendance.kiosk.ui.common.FaceDataConsentScreen
 import com.faceattendance.kiosk.ui.common.OvalGuide
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,7 +56,9 @@ import javax.inject.Inject
 sealed interface EnrolUi {
     data object Loading : EnrolUi
     data object ModelsMissing : EnrolUi
-    data object NoConsent : EnrolUi
+    /** Prominent disclosure: the employee must choose before any frame is analysed. */
+    data object Disclosure : EnrolUi
+    data object Declined : EnrolUi
     data class Running(val state: EnrolState) : EnrolUi
     data class Saved(val score: Float) : EnrolUi
     data class Duplicate(val otherName: String) : EnrolUi
@@ -88,13 +91,32 @@ class EnrolViewModel @Inject constructor(
             name.value = emp?.name ?: ""
             val version = models.embedding?.version
             if (!models.status.value.canRecognize || version == null) { _ui.value = EnrolUi.ModelsMissing; return@launch }
-            if (emp?.consentAtUtc == null) { _ui.value = EnrolUi.NoConsent; return@launch }
-            gallery.reload()
-            val own = if (mode == "add") employees.templatesFor(employeeId, version) else emptyList()
-            val poses = if (mode == "add") listOf(PoseTag.FRONT, PoseTag.LEFT, PoseTag.RIGHT, PoseTag.FRONT_SMILE) else PoseTag.ENROLMENT_SEQUENCE
-            enrol = EnrolmentSession(employeeId, gallery.matcher.entries(), own, settings.settings.value, poses)
-            _ui.value = EnrolUi.Running(enrol!!.state)
+            _ui.value = EnrolUi.Disclosure
         }
+    }
+
+    val settingsFlow get() = settings.settings
+
+    fun decline() = viewModelScope.launch {
+        employees.logConsentDeclined(employeeId, "ADMIN")
+        _ui.value = EnrolUi.Declined
+    }
+
+    fun agree() = viewModelScope.launch {
+        employees.recordConsent(employeeId, "ADMIN", onScreen = true)
+        beginCapture()
+    }
+
+    /** Retry after a failed attempt: consent was already given in this session. */
+    fun retry() = viewModelScope.launch { beginCapture() }
+
+    private suspend fun beginCapture() {
+        val version = models.embedding?.version ?: run { _ui.value = EnrolUi.ModelsMissing; return }
+        gallery.reload()
+        val own = if (mode == "add") employees.templatesFor(employeeId, version) else emptyList()
+        val poses = if (mode == "add") listOf(PoseTag.FRONT, PoseTag.LEFT, PoseTag.RIGHT, PoseTag.FRONT_SMILE) else PoseTag.ENROLMENT_SEQUENCE
+        enrol = EnrolmentSession(employeeId, gallery.matcher.entries(), own, settings.settings.value, poses)
+        _ui.value = EnrolUi.Running(enrol!!.state)
     }
 
     fun createPipeline() = FramePipeline(
@@ -129,6 +151,13 @@ class EnrolViewModel @Inject constructor(
 fun EnrolScreen(onBack: () -> Unit, vm: EnrolViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsState()
     val name by vm.name.collectAsState()
+    val s by vm.settingsFlow.collectAsState()
+    if (ui == EnrolUi.Disclosure) {
+        AdminScaffold(stringResource(R.string.enrol_title, name), onBack) { pad ->
+            Box(Modifier.padding(pad)) { FaceDataConsentScreen(s, onAgree = vm::agree, onDecline = vm::decline) }
+        }
+        return
+    }
     AdminScaffold(stringResource(R.string.enrol_title, name), onBack) { pad ->
         Box(Modifier.fillMaxSize().padding(pad).background(Color.Black)) {
             if (ui is EnrolUi.Running) {
@@ -141,7 +170,8 @@ fun EnrolScreen(onBack: () -> Unit, vm: EnrolViewModel = hiltViewModel()) {
                 when (val u = ui) {
                     EnrolUi.Loading -> msg("…")
                     EnrolUi.ModelsMissing -> msg(stringResource(R.string.enrol_models_missing), Bad)
-                    EnrolUi.NoConsent -> msg(stringResource(R.string.emp_consent_required), Bad)
+                    EnrolUi.Disclosure -> {}
+                    EnrolUi.Declined -> { msg(stringResource(R.string.privacy_declined, name)); Button(onClick = onBack) { Text(stringResource(R.string.back)) } }
                     is EnrolUi.Running -> when (val st = u.state) {
                         is EnrolState.CollectingPose -> {
                             msg(stringResource(R.string.enrol_step, st.index + 1, st.total))
@@ -160,7 +190,7 @@ fun EnrolScreen(onBack: () -> Unit, vm: EnrolViewModel = hiltViewModel()) {
                             else -> R.string.enrol_selftest_fail
                         }), Bad)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = vm::start) { Text(stringResource(R.string.enrol_retry)) }
+                            Button(onClick = { vm.retry() }) { Text(stringResource(R.string.enrol_retry)) }
                             OutlinedButton(onClick = onBack) { Text(stringResource(R.string.back)) }
                         }
                     }

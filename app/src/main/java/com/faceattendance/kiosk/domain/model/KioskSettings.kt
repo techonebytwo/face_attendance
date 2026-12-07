@@ -52,6 +52,11 @@ data class KioskSettings(
     val lowStorageMb: Int = 200,
     val resultDisplayMs: Long = 3_000L,
     val pinFallbackEnabled: Boolean = true,
+    // Privacy notice (shown at enrolment and on the kiosk)
+    val organizationName: String = "",
+    val privacyContact: String = "",
+    /** Must be https:// (Play Store requirement for the hosted policy); empty = not shown. */
+    val privacyPolicyUrl: String = "",
     /** Debug builds only: run full pipeline but never write attendance; log cue values on screen. */
     val devSpoofTestMode: Boolean = false,
 ) {
@@ -73,11 +78,16 @@ data class KioskSettings(
         backupKeepCount = backupKeepCount.coerceIn(1, 60),
         clockToleranceSec = clockToleranceSec.coerceIn(10, 3600),
         watchdogSeconds = watchdogSeconds.coerceIn(5, 60),
+        organizationName = organizationName.trim().take(120),
+        privacyContact = privacyContact.trim().take(160),
+        privacyPolicyUrl = privacyPolicyUrl.trim().take(300).takeIf { it.isEmpty() || isHttpsUrl(it) } ?: "",
     )
 
     companion object {
         /** Absolute floor for the cosine match threshold; protects against "make it work" loosening. */
         const val MIN_MATCH_THRESHOLD = 0.40f
+
+        fun isHttpsUrl(s: String) = Regex("^https://[A-Za-z0-9.-]+\\.[A-Za-z]{2,}(/\\S*)?$").matches(s)
     }
 }
 

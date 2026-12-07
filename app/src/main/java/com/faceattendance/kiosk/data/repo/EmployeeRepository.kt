@@ -63,10 +63,23 @@ class EmployeeRepository @Inject constructor(
 
     suspend fun setPinFailures(id: Long, n: Int) = employees.setPinFailures(id, n)
 
-    suspend fun recordConsent(id: Long, actor: String) {
+    /** @param onScreen true when the employee agreed on the in-app notice (logged separately from paper forms). */
+    suspend fun recordConsent(id: Long, actor: String, onScreen: Boolean = false) {
         val e = employees.getById(id) ?: return
         employees.update(e.copy(consentAtUtc = clock.nowUtcMillis(), updatedAtUtc = clock.nowUtcMillis()))
-        audit.log(actor, "CONSENT_RECORDED", "employee", id)
+        audit.log(actor, if (onScreen) "CONSENT_GIVEN_ON_SCREEN" else "CONSENT_RECORDED", "employee", id)
+    }
+
+    suspend fun logConsentDeclined(id: Long, actor: String) = audit.log(actor, "CONSENT_DECLINED_ON_SCREEN", "employee", id)
+
+    /** Consent withdrawn: delete every face template and clear the consent date. Attendance history is kept. */
+    suspend fun withdrawConsent(id: Long, actor: String) {
+        val e = employees.getById(id) ?: return
+        db.withTransaction {
+            templates.deleteForEmployee(id)
+            employees.update(e.copy(consentAtUtc = null, updatedAtUtc = clock.nowUtcMillis()))
+        }
+        audit.log(actor, "CONSENT_WITHDRAWN", "employee", id, "face templates deleted")
     }
 
     /** Hard delete is only allowed for people without any attendance history. */

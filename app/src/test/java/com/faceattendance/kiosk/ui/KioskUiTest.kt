@@ -42,6 +42,21 @@ class KioskUiTest {
         rule.onNodeWithText("Not recognised", substring = true, ignoreCase = true).assertExists()
     }
 
+    @Test fun consentScreenShowsNoticeAndReportsTheChoice() {
+        var agreed = 0; var declined = 0
+        val s = com.faceattendance.kiosk.domain.model.KioskSettings(organizationName = "Acme Pvt Ltd", privacyContact = "hr@acme.example", privacyPolicyUrl = "https://acme.example/privacy")
+        rule.setContent { AppTheme { com.faceattendance.kiosk.ui.common.FaceDataConsentScreen(s, onAgree = { agreed++ }, onDecline = { declined++ }) } }
+        rule.onNodeWithText("Acme Pvt Ltd", substring = true).assertExists()
+        rule.onNodeWithText("Photos and video are never saved", substring = true).assertExists()
+        rule.onNodeWithText("no internet access", substring = true).assertExists()
+        rule.onNodeWithText("personal PIN", substring = true).assertExists()
+        rule.onNodeWithText("hr@acme.example", substring = true).assertExists()
+        rule.onNodeWithText("https://acme.example/privacy", substring = true).assertExists()
+        rule.onNodeWithTag("consentDecline").performClick()
+        rule.onNodeWithTag("consentAgree").performClick()
+        assertEquals(1, agreed); assertEquals(1, declined)
+    }
+
     @Test fun pinDialogRequiresCodeAndFourDigits() {
         var submitted: Pair<String, String>? = null
         rule.setContent { AppTheme { PinDialog(PinPunchResult.Wrong, onSubmit = { c, p -> submitted = c to p }, onDismiss = {}) } }

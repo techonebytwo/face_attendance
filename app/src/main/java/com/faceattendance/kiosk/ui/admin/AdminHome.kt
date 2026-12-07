@@ -32,6 +32,7 @@ object Routes {
     const val ATTEMPTS = "admin/attempts"
     const val DIAGNOSTICS = "admin/diagnostics"
     const val CHANGE_PIN = "admin/changepin"
+    const val PRIVACY = "admin/privacy"
     fun employee(id: Long) = "admin/employee/$id"
     fun enrol(id: Long, mode: String) = "admin/enrol/$id/$mode"
 }
@@ -49,6 +50,7 @@ fun AdminHomeScreen(navigate: (String) -> Unit, onLock: () -> Unit) {
         R.string.menu_attempts to Routes.ATTEMPTS,
         R.string.menu_diagnostics to Routes.DIAGNOSTICS,
         R.string.menu_change_pin to Routes.CHANGE_PIN,
+        R.string.menu_privacy to Routes.PRIVACY,
     )
     AdminScaffold(stringResource(R.string.admin), onBack = null, actions = {
         androidx.compose.material3.TextButton(onClick = onLock, modifier = Modifier.testTag("adminLock")) { Text(stringResource(R.string.admin_logout)) }

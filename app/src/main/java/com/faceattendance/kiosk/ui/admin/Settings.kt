@@ -44,6 +44,8 @@ private fun i(key: String, label: String, get: (KioskSettings) -> Int, set: Kios
     SettingField(key, label, { get(it).toString() }, { s, v -> v.toIntOrNull()?.let { s.set(it) } })
 private fun l(key: String, label: String, get: (KioskSettings) -> Long, set: KioskSettings.(Long) -> KioskSettings) =
     SettingField(key, label, { get(it).toString() }, { s, v -> v.toLongOrNull()?.let { s.set(it) } })
+private fun t(key: String, label: String, get: (KioskSettings) -> String, set: KioskSettings.(String) -> KioskSettings) =
+    SettingField(key, label, get, { s, v -> s.set(v) })
 private fun b(key: String, label: String, get: (KioskSettings) -> Boolean, set: KioskSettings.(Boolean) -> KioskSettings) =
     SettingField(key, label, { get(it).toString() }, { s, v -> v.toBooleanStrictOrNull()?.let { s.set(it) } }, bool = true)
 
@@ -80,6 +82,12 @@ val SETTING_FIELDS: List<Pair<String, List<SettingField>>> = listOf(
     "Enrolment" to listOf(
         f("duplicateThreshold", "Duplicate-person threshold", { it.duplicateThreshold }) { copy(duplicateThreshold = it) },
         f("minEnrolQuality", "Min sample quality (0-1)", { it.minEnrolQuality }) { copy(minEnrolQuality = it) },
+    ),
+    "Privacy notice" to listOf(
+        t("organizationName", "Organisation name", { it.organizationName }) { copy(organizationName = it) },
+        t("privacyContact", "Privacy contact (name, phone or e-mail)", { it.privacyContact }) { copy(privacyContact = it) },
+        SettingField("privacyPolicyUrl", "Privacy policy URL (https://…)", { it.privacyPolicyUrl },
+            { s, v -> v.trim().let { u -> if (u.isEmpty() || KioskSettings.isHttpsUrl(u)) s.copy(privacyPolicyUrl = u) else null } }),
     ),
     "Data & backup" to listOf(
         i("attemptRetentionDays", "Attempt log retention (days)", { it.attemptRetentionDays }) { copy(attemptRetentionDays = it) },

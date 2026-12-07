@@ -70,5 +70,6 @@ fun AppNav(nav: NavHostController, session: AdminSession) {
         composable(Routes.ATTEMPTS) { AttemptsScreen(back) }
         composable(Routes.DIAGNOSTICS) { DiagnosticsScreen(back) }
         composable(Routes.CHANGE_PIN) { ChangePinScreen(back) }
+        composable(Routes.PRIVACY) { com.faceattendance.kiosk.ui.admin.PrivacyScreen(back) }
     }
 }

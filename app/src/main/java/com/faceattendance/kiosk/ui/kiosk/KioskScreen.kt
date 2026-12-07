@@ -61,6 +61,7 @@ import com.faceattendance.kiosk.domain.recognition.KioskUiState
 import com.faceattendance.kiosk.ui.Bad
 import com.faceattendance.kiosk.ui.Ok
 import com.faceattendance.kiosk.ui.Warn
+import com.faceattendance.kiosk.ui.common.PrivacyInfoDialog
 import com.faceattendance.kiosk.ui.common.CameraPreview
 import com.faceattendance.kiosk.ui.common.OvalGuide
 import kotlinx.coroutines.delay
@@ -87,6 +88,7 @@ fun KioskRoute(onAdmin: () -> Unit, vm: KioskViewModel = hiltViewModel()) {
     val pinMsg by vm.pinMessage.collectAsState()
     var showPin by remember { mutableStateOf(false) }
     val settings by vm.settings.collectAsState()
+    var showPrivacy by remember { mutableStateOf(false) }
 
     IdleDimmer(active = state == KioskUiState.Idle, dimAfterSeconds = settings.idleDimSeconds)
 
@@ -106,12 +108,13 @@ fun KioskRoute(onAdmin: () -> Unit, vm: KioskViewModel = hiltViewModel()) {
         OvalGuide(color = ovalColor(state))
         if (state is KioskUiState.Challenge) ChallengeArrow((state as KioskUiState.Challenge).type, Modifier.align(Alignment.Center))
         Column(Modifier.fillMaxWidth().align(Alignment.TopCenter)) {
-            Header(onAdmin)
+            Header(onAdmin, onPrivacy = { showPrivacy = true })
             Banners(banners)
         }
         StatusPanel(state, Modifier.align(Alignment.BottomCenter), onPin = { showPin = true }, pinEnabled = settings.pinFallbackEnabled)
     }
 
+    if (showPrivacy) PrivacyInfoDialog(settings, onDismiss = { showPrivacy = false })
     if (showPin) PinDialog(
         message = pinMsg,
         onSubmit = vm::submitPin,
@@ -121,7 +124,7 @@ fun KioskRoute(onAdmin: () -> Unit, vm: KioskViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun Header(onAdmin: () -> Unit) {
+private fun Header(onAdmin: () -> Unit, onPrivacy: () -> Unit) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(1_000) } }
     Row(Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.5f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -129,6 +132,9 @@ private fun Header(onAdmin: () -> Unit) {
             Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("EEE d MMM  HH:mm:ss")),
             color = Color.White, fontSize = 22.sp, modifier = Modifier.weight(1f),
         )
+        TextButton(onClick = onPrivacy, modifier = Modifier.testTag("privacyLink")) {
+            Text(stringResource(R.string.privacy_kiosk_link), color = Color.White.copy(alpha = 0.8f))
+        }
         // Long-press to open admin (avoids accidental taps); admin is PIN protected anyway.
         Text(
             stringResource(R.string.admin), color = Color.White.copy(alpha = 0.6f),

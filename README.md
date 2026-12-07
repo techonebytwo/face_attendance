@@ -73,6 +73,8 @@ app/src/main/java/com/faceattendance/kiosk/
 | `docs/OPERATIONS.md` | admin guide, backups, troubleshooting |
 | `docs/PRIVACY_NOTICE_TEMPLATE.md` | notice + consent form (India DPDP Act notes, non-face alternative) |
 | `docs/FIELD_TEST.md` | how to set thresholds, CSV template |
+| `docs/PLAY_STORE.md` | Play Console checklist (privacy policy, Data safety, declarations) |
+| `docs/privacy-policy.md` | privacy policy to fill in and host |
 | `THIRD_PARTY_LICENSES.md` | licences |
 | `tools/models/README.md` | how the bundled models were converted and checked |
 
@@ -80,5 +82,5 @@ app/src/main/java/com/faceattendance/kiosk/
 1. Read the model licence notes and the remaining training-data risk (`docs/MODELS.md`).
 2. Run the field test and set thresholds from it (`docs/FIELD_TEST.md`).
 3. Run and record the spoof tests (`docs/SPOOF_TEST_REPORT.md`).
-4. Collect consent forms (`docs/PRIVACY_NOTICE_TEMPLATE.md`).
+4. Publish the privacy policy and set its URL in Admin → Settings (`docs/PLAY_STORE.md`); keep paper consent forms too (`docs/PRIVACY_NOTICE_TEMPLATE.md`).
 5. Set up the device as kiosk (`docs/KIOSK_SETUP.md`), configure backups.

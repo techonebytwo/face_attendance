@@ -114,6 +114,10 @@ class EmployeesViewModel @Inject constructor(
 
     fun clearPin() = viewModelScope.launch { repo.setFallbackPinHash(id, null, ADMIN); refresh() }
 
+    fun withdrawConsent(done: String) = viewModelScope.launch {
+        repo.withdrawConsent(id, ADMIN); gallery.reload(); refresh(); _message.value = done
+    }
+
     fun erase(reason: String, onDone: () -> Unit) = viewModelScope.launch {
         if (reason.isBlank()) { _message.value = "A reason is required"; return@launch }
         repo.eraseAllData(id, ADMIN, reason); gallery.reload(); onDone()
@@ -160,6 +164,8 @@ fun EmployeeEditScreen(onBack: () -> Unit, onEnrol: (Long, String) -> Unit, onCr
     var pin by remember { mutableStateOf("") }
     var shiftMenu by remember { mutableStateOf(false) }
     var eraseDialog by remember { mutableStateOf(false) }
+    var withdrawDialog by remember { mutableStateOf(false) }
+    val withdrawnMsg = stringResource(R.string.emp_withdrawn)
 
     AdminScaffold(cur?.name ?: stringResource(R.string.emp_add), onBack) { pad ->
         Column(Modifier.padding(pad).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -185,12 +191,14 @@ fun EmployeeEditScreen(onBack: () -> Unit, onEnrol: (Long, String) -> Unit, onCr
             val e = cur ?: return@Column
             HorizontalDivider()
             Text(stringResource(R.string.emp_templates, templates), style = MaterialTheme.typography.titleMedium)
-            if (e.consentAtUtc == null) Text(stringResource(R.string.emp_consent_required), color = MaterialTheme.colorScheme.error)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { onEnrol(e.id, if (templates == 0) "new" else "replace") }, enabled = e.consentAtUtc != null && e.active) {
+                Button(onClick = { onEnrol(e.id, if (templates == 0) "new" else "replace") }, enabled = e.active) {
                     Text(stringResource(if (templates == 0) R.string.emp_enrol else R.string.emp_reenrol))
                 }
-                if (templates > 0) OutlinedButton(onClick = { onEnrol(e.id, "add") }, enabled = e.consentAtUtc != null && e.active) { Text(stringResource(R.string.emp_add_samples)) }
+                if (templates > 0) OutlinedButton(onClick = { onEnrol(e.id, "add") }, enabled = e.active) { Text(stringResource(R.string.emp_add_samples)) }
+            }
+            if (templates > 0 || e.consentAtUtc != null) OutlinedButton(onClick = { withdrawDialog = true }, modifier = Modifier.testTag("empWithdraw")) {
+                Text(stringResource(R.string.emp_withdraw))
             }
             HorizontalDivider()
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -205,6 +213,13 @@ fun EmployeeEditScreen(onBack: () -> Unit, onEnrol: (Long, String) -> Unit, onCr
             }
         }
     }
+    if (withdrawDialog) AlertDialog(
+        onDismissRequest = { withdrawDialog = false },
+        title = { Text(stringResource(R.string.emp_withdraw)) },
+        text = { Text(stringResource(R.string.emp_withdraw_confirm)) },
+        confirmButton = { Button(onClick = { vm.withdrawConsent(withdrawnMsg); withdrawDialog = false }) { Text(stringResource(R.string.confirm)) } },
+        dismissButton = { TextButton(onClick = { withdrawDialog = false }) { Text(stringResource(R.string.cancel)) } },
+    )
     if (eraseDialog) {
         var reason by remember { mutableStateOf("") }
         AlertDialog(

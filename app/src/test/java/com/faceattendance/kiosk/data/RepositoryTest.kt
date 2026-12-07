@@ -134,6 +134,29 @@ class RepositoryTest {
         assertTrue(env.clockMonitor.suspect.value)
     }
 
+    @Test fun withdrawingConsentDeletesFaceDataButKeepsAttendance() = runTest {
+        val id = employee()
+        env.employees.recordConsent(id, "ADMIN", onScreen = true)
+        env.employees.addTemplates(id, listOf(NewTemplate(Fixtures.identity(2), "front", 0.9f)), "m1", "ADMIN")
+        env.clock.wallMillis = ms("2026-03-02T09:00")
+        env.attendance.punch(id, PunchMethod.FACE, 0.9f, 0.9f)
+        env.employees.withdrawConsent(id, "ADMIN")
+        assertEquals(0, env.db.templateDao().count())
+        assertNull(env.employees.get(id)!!.consentAtUtc)
+        assertEquals(1, env.db.attendanceDao().count())
+        assertTrue(env.employees.loadGallery("m1").isEmpty())
+        val actions = env.db.auditDao().getAll().map { it.action }
+        assertTrue(actions.containsAll(listOf("CONSENT_GIVEN_ON_SCREEN", "CONSENT_WITHDRAWN")))
+    }
+
+    @Test fun privacyPolicyUrlMustBeHttps() = runTest {
+        val base = com.faceattendance.kiosk.domain.model.KioskSettings()
+        assertEquals("https://example.org/privacy", env.settings.save(base.copy(privacyPolicyUrl = " https://example.org/privacy ")).privacyPolicyUrl)
+        assertEquals("", env.settings.save(base.copy(privacyPolicyUrl = "http://example.org/privacy")).privacyPolicyUrl)
+        assertEquals("", env.settings.save(base.copy(privacyPolicyUrl = "javascript:alert(1)")).privacyPolicyUrl)
+        assertEquals("Acme", env.settings.save(base.copy(organizationName = "  Acme  ")).organizationName)
+    }
+
     @Test fun settingsFloorsAreEnforcedOnSave() = runTest {
         val saved = env.settings.save(com.faceattendance.kiosk.domain.model.KioskSettings(matchThreshold = 0.05f, confirmRequired = 9, confirmWindow = 5))
         assertEquals(0.40f, saved.matchThreshold)

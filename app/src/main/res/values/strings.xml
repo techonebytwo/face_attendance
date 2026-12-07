@@ -80,7 +80,7 @@
     <string name="emp_department">Department</string>
     <string name="emp_shift">Shift</string>
     <string name="emp_no_shift">No shift</string>
-    <string name="emp_consent">Written consent for face processing received</string>
+    <string name="emp_consent">Paper consent form received (optional – on-screen consent is recorded at enrolment)</string>
     <string name="emp_consent_required">Record consent before enrolling a face</string>
     <string name="emp_active">Active</string>
     <string name="emp_inactive">Inactive</string>
@@ -159,4 +159,25 @@
     <string name="diag_ack_clock">Acknowledge clock warning</string>
     <string name="diag_restart_camera">Restart camera</string>
     <string name="warn_root">Warning: this device appears rooted or a debugger is attached. Data protection may be weaker.</string>
+    <string name="privacy_title">How this kiosk uses your face</string>
+    <string name="privacy_what">What: when you enrol, the camera turns your face into a list of numbers (a face template). Photos and video are never saved.</string>
+    <string name="privacy_why">Why: only to record your attendance (IN and OUT times).</string>
+    <string name="privacy_where">Where: only on this device, encrypted. Nothing is sent over the internet. This app has no internet access.</string>
+    <string name="privacy_retention">How long: your face template until you withdraw consent or leave; attendance records for %1$d years; recognition logs for %2$d days.</string>
+    <string name="privacy_choice">Your choice: face recognition is optional. If you say no, you can use a personal PIN or ask your supervisor for a manual entry instead. Saying no has no other consequence.</string>
+    <string name="privacy_rights">You can withdraw consent, or ask for your data to be shown or deleted, at any time: %1$s.</string>
+    <string name="privacy_ask_admin">ask the kiosk administrator</string>
+    <string name="privacy_controller">Responsible organisation: %1$s</string>
+    <string name="privacy_policy_link">Full privacy policy: %1$s</string>
+    <string name="privacy_agree">I agree – enrol my face</string>
+    <string name="privacy_decline">No, I do not agree</string>
+    <string name="privacy_declined">No face data was collected. %1$s can use a PIN or a manual entry instead.</string>
+    <string name="privacy_enrol_hint">Hand the device to the employee. They must read this and choose themselves.</string>
+    <string name="privacy_close">Close</string>
+    <string name="privacy_kiosk_link">Privacy</string>
+    <string name="privacy_licences_title">Open-source licences</string>
+    <string name="menu_privacy">Privacy &amp; licences</string>
+    <string name="emp_withdraw">Withdraw consent and delete face data</string>
+    <string name="emp_withdraw_confirm">Delete all face templates of this person and mark consent as withdrawn? Attendance records are kept.</string>
+    <string name="emp_withdrawn">Consent withdrawn; face data deleted.</string>
 </resources>
